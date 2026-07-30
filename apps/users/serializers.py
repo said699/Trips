@@ -36,17 +36,16 @@ class UserLoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, data):
-        username = data.get('username')
-        password = data.get('password')
-        email = data.get('email')
+        input_username = data.get('username')
+        input_password = data.get('password')
+        input_email = data.get('email')
 
-        if User.objects.filter(username=username, email=email).exists():
-            user = authenticate(request=self.context.get('request'), username=username, password=password)
-            if not user:
-                raise serializers.ValidationError("Не верные данные!")
-        else:
-           raise serializers.ValidationError("Пользователя с такими данными нет!")
+        user = authenticate(request=self.context.get('request'), username=input_username, password=input_password)
+
+        if not user:
+            raise serializers.ValidationError("Неверные данные!")
+        if user.email != input_email:
+            raise serializers.ValidationError("Неверные данные!")
+
         data['user'] = user
         return data
-
-
